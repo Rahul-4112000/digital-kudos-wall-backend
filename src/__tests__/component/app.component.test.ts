@@ -4,11 +4,14 @@ import { RegisterUserUseCase } from '../../modules/user/application/use-cases/re
 import { UserRepository } from '../../modules/user/domain/user.repository';
 import { EmailService } from '../../modules/user/domain/email.service';
 import { LoginUseCase } from '../../modules/user/application/use-cases/login/login.use-case';
+import { CreateKudosUseCase } from '../../modules/kudos/application/use-cases/create-kudos/create-kudos.use-case';
+import { ListKudosUseCase } from '../../modules/kudos/application/use-cases/list-kudos/list-kudos.use-case';
+import { KudosRepository } from '../../modules/kudos/domain/kudos.repository';
 
 describe('App Component Tests', () => {
   let mockUserRepository: UserRepository;
   let mockEmailService: EmailService;
-
+  let mockKudosRepository: KudosRepository;
   beforeEach(() => {
     mockUserRepository = {
       findByEmail: jest.fn(),
@@ -20,6 +23,11 @@ describe('App Component Tests', () => {
     mockEmailService = {
       sendConfirmationEmail: jest.fn(),
     };
+
+    mockKudosRepository = {
+      create: jest.fn(),
+      list: jest.fn(),
+    };
   });
 
   describe('GET /', () => {
@@ -27,6 +35,8 @@ describe('App Component Tests', () => {
       const app = createApp({
         registerUserUseCase: new RegisterUserUseCase(mockUserRepository, mockEmailService),
         loginUseCase: new LoginUseCase(mockUserRepository),
+        createKudosUseCase: new CreateKudosUseCase(mockKudosRepository),
+        listKudosUseCase: new ListKudosUseCase(mockKudosRepository),
       });
       const response = await request(app).get('/').expect(200);
 
@@ -46,6 +56,8 @@ describe('App Component Tests', () => {
       const app = createApp({
         registerUserUseCase: new RegisterUserUseCase(mockUserRepository, mockEmailService),
         loginUseCase: new LoginUseCase(mockUserRepository),
+        createKudosUseCase: new CreateKudosUseCase(mockKudosRepository),
+        listKudosUseCase: new ListKudosUseCase(mockKudosRepository),
       });
       const response = await request(app).get('/health').expect(200);
 
@@ -63,6 +75,8 @@ describe('App Component Tests', () => {
       const app = createApp({
         registerUserUseCase: new RegisterUserUseCase(mockUserRepository, mockEmailService),
         loginUseCase: new LoginUseCase(mockUserRepository),
+        createKudosUseCase: new CreateKudosUseCase(mockKudosRepository),
+        listKudosUseCase: new ListKudosUseCase(mockKudosRepository),
       });
       const response = await request(app).get('/nonexistent').expect(404);
 

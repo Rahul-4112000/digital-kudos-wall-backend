@@ -1,9 +1,9 @@
-import { UseCase } from "../../../../../shared/core/use-case";
-import { Result } from "../../../../../shared/core/result";
-import { UserRepository } from "../../../domain/user.repository";
-import { InvalidCredentialsError } from "../../../domain/errors/invalid-credentials.error";
-import { ValidationError } from "../../../domain/errors/validation.error";
-import { Email } from "../../../domain/value-objects/email";
+import { UseCase } from '../../../../../shared/core/use-case';
+import { Result } from '../../../../../shared/core/result';
+import { UserRepository } from '../../../domain/user.repository';
+import { InvalidCredentialsError } from '../../../domain/errors/invalid-credentials.error';
+import { ValidationError } from '../../../domain/errors/validation.error';
+import { Email } from '../../../domain/value-objects/email';
 
 export interface LoginDTO {
   email: string;
@@ -16,6 +16,7 @@ export interface LoginResponse {
     id: string;
     email: string;
     name: string;
+    role: string;
   };
 }
 
@@ -27,7 +28,7 @@ export class LoginUseCase implements UseCase<LoginDTO, Result<LoginResponse, Log
   async execute(request: LoginDTO): Promise<Result<LoginResponse, LoginError>> {
     const emailResult = Email.create(request.email);
     if (emailResult.isFailure) {
-      return Result.fail(new ValidationError("Invalid email format"));
+      return Result.fail(new ValidationError('Invalid email format'));
     }
 
     const user = await this.userRepository.findByEmail(request.email);
@@ -41,7 +42,7 @@ export class LoginUseCase implements UseCase<LoginDTO, Result<LoginResponse, Log
     }
 
     // For now, we'll use a simple token. In a real app, you'd use JWT or similar
-    const token = Buffer.from(`${user.id}:${Date.now()}`).toString("base64");
+    const token = Buffer.from(`${user.id}:${Date.now()}`).toString('base64');
 
     return Result.ok<LoginResponse, LoginError>({
       token,
@@ -49,6 +50,7 @@ export class LoginUseCase implements UseCase<LoginDTO, Result<LoginResponse, Log
         id: user.id.toString(),
         email: user.email.value,
         name: user.name,
+        role: user.role,
       },
     });
   }

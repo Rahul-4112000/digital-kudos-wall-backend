@@ -51,10 +51,10 @@ describe('ListKudosUseCase (Sociable Unit Test)', () => {
       expect(result.isSuccess).toBe(true);
       const retrievedKudos = result.getValue();
       expect(retrievedKudos).toHaveLength(2);
-      expect(retrievedKudos[0].id.toString()).toBe('1');
-      expect(retrievedKudos[0].category).toBe('Well Done');
-      expect(retrievedKudos[1].id.toString()).toBe('2');
-      expect(retrievedKudos[1].category).toBe('Great Teamwork');
+      expect(retrievedKudos[0]?.id.toString()).toBe('1');
+      expect(retrievedKudos[0]?.category).toBe('Well Done');
+      expect(retrievedKudos[1]?.id.toString()).toBe('2');
+      expect(retrievedKudos[1]?.category).toBe('Great Teamwork');
       expect(kudosRepository.list).toHaveBeenCalledTimes(1);
     });
 

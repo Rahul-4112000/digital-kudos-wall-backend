@@ -1,7 +1,7 @@
-import { PrismaClient } from "@prisma/client";
-import { UserRepository } from "../../../domain/user.repository";
-import { User } from "../../../domain/user.entity";
-import { UserMapper } from "./mappers/user.mapper";
+import { PrismaClient } from '@prisma/client';
+import { UserRepository } from '../../../domain/user.repository';
+import { User } from '../../../domain/user.entity';
+import { UserMapper } from './mappers/user.mapper';
 
 export class PrismaUserRepository implements UserRepository {
   constructor(private readonly prisma: PrismaClient) {}
@@ -37,6 +37,7 @@ export class PrismaUserRepository implements UserRepository {
         name: user.name,
         email: user.email,
         password: hashedPassword,
+        role: user.role,
         isEmailVerified: user.isEmailVerified,
       },
       user.id

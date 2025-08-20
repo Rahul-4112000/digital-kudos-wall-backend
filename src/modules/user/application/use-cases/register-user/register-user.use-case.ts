@@ -1,6 +1,7 @@
 import { UseCase } from '../../../../../shared/core/use-case';
 import { Result } from '../../../../../shared/core/result';
 import { User } from '../../../domain/user.entity';
+import { UserRole } from '../../../domain/user-role';
 import { UserRepository } from '../../../domain/user.repository';
 import { EmailService } from '../../../domain/email.service';
 import { Email } from '../../../domain/value-objects/email';
@@ -12,6 +13,7 @@ export interface RegisterUserDTO {
   name: string;
   email: string;
   password: string;
+  role?: UserRole;
 }
 
 export type RegisterUserResponse = Result<User, string | UserAlreadyExistsError | ValidationError>;
@@ -48,6 +50,7 @@ export class RegisterUserUseCase implements UseCase<RegisterUserDTO, RegisterUse
       name: request.name,
       email,
       password,
+      role: request.role,
       isEmailVerified: false,
     });
 

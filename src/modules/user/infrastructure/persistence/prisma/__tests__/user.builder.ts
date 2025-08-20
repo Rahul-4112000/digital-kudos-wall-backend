@@ -1,8 +1,9 @@
-import { User, UserProps } from "../../../../domain/user.entity";
-import { Email } from "../../../../domain/value-objects/email";
-import { Password } from "../../../../domain/value-objects/password";
-import { UniqueEntityID } from "../../../../../../shared/domain/unique-entity-id";
-import { Result } from "../../../../../../shared/core/result";
+import { User, UserProps } from '../../../../domain/user.entity';
+import { Email } from '../../../../domain/value-objects/email';
+import { Password } from '../../../../domain/value-objects/password';
+import { UserRole } from '../../../../domain/user-role';
+import { UniqueEntityID } from '../../../../../../shared/domain/unique-entity-id';
+import { Result } from '../../../../../../shared/core/result';
 
 export class UserBuilder {
   private props: Partial<UserProps> = {};
@@ -28,26 +29,32 @@ export class UserBuilder {
     return this;
   }
 
+  withRole(role: UserRole): this {
+    this.props.role = role;
+    return this;
+  }
+
   withId(id: UniqueEntityID): this {
     this.id = id;
     return this;
   }
 
   build(): User {
-    const emailResult = this.props.email ? Result.ok(this.props.email) : Email.create("default.user@example.com");
-    const passwordResult = this.props.password ? Result.ok(this.props.password) : Password.create("ValidPassword123!");
+    const emailResult = this.props.email ? Result.ok(this.props.email) : Email.create('default.user@example.com');
+    const passwordResult = this.props.password ? Result.ok(this.props.password) : Password.create('ValidPassword123!');
 
-    if (emailResult.isFailure) throw new Error("Invalid default email in UserBuilder");
-    if (passwordResult.isFailure) throw new Error("Invalid default password in UserBuilder");
+    if (emailResult.isFailure) throw new Error('Invalid default email in UserBuilder');
+    if (passwordResult.isFailure) throw new Error('Invalid default password in UserBuilder');
 
-    const defaultProps: UserProps = {
-      name: this.props.name || "Default User",
+    const createProps = {
+      name: this.props.name || 'Default User',
       email: emailResult.getValue(),
       password: passwordResult.getValue(),
+      role: this.props.role || UserRole.TEAM_MEMBER,
       isEmailVerified: this.props.isEmailVerified === undefined ? false : this.props.isEmailVerified,
     };
 
-    const userResult = User.create(defaultProps, this.id);
+    const userResult = User.create(createProps, this.id);
     if (userResult.isFailure) throw new Error(userResult.error());
 
     return userResult.getValue();

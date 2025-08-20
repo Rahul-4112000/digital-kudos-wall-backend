@@ -1,13 +1,15 @@
-import { Entity } from "../../../shared/domain/entity";
-import { UniqueEntityID } from "../../../shared/domain/unique-entity-id";
-import { Result } from "../../../shared/core/result";
-import { Email } from "./value-objects/email";
-import { Password } from "./value-objects/password";
+import { Entity } from '../../../shared/domain/entity';
+import { UniqueEntityID } from '../../../shared/domain/unique-entity-id';
+import { Result } from '../../../shared/core/result';
+import { Email } from './value-objects/email';
+import { Password } from './value-objects/password';
+import { UserRole } from './user-role';
 
 export interface UserProps {
   name: string;
   email: Email;
   password: Password;
+  role: UserRole;
   isEmailVerified: boolean;
 }
 
@@ -38,9 +40,14 @@ export class User extends Entity<UserProps> {
     return this.props.isEmailVerified || false;
   }
 
-  public static create(props: UserProps, id?: UniqueEntityID): Result<User> {
+  get role(): UserRole {
+    return this.props.role;
+  }
+
+  public static create(props: Omit<UserProps, 'role'> & { role?: UserRole }, id?: UniqueEntityID): Result<User> {
     const defaultProps: UserProps = {
       ...props,
+      role: props.role || UserRole.TEAM_MEMBER,
       isEmailVerified: props.isEmailVerified || false,
     };
 
@@ -53,6 +60,7 @@ export class User extends Entity<UserProps> {
         name: snapshot.name,
         email: snapshot.email,
         password: snapshot.password,
+        role: snapshot.role,
         isEmailVerified: snapshot.isEmailVerified,
       },
       snapshot.id

@@ -10,11 +10,17 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+enum UserRole {
+  TEAM_MEMBER
+  TECH_LEAD
+}
+
 model User {
   id        String   @id @default(cuid())
   name      String
   email     String   @unique
   password  String   // We store the hashed password
+  role      UserRole @default(TEAM_MEMBER)
   isEmailVerified Boolean @default(false)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
